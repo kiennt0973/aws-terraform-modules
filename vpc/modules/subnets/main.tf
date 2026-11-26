@@ -3,7 +3,7 @@ resource "aws_subnet" "public" {
   vpc_id                  = var.vpc_id
   cidr_block              = each.value
   availability_zone       = each.key
-  map_public_ip_on_launch = true
+  map_public_ip_on_launch = var.map_public_ip_on_launch
 
   tags = merge(var.tags, { Name = "${var.name}-public-${each.key}" })
 }

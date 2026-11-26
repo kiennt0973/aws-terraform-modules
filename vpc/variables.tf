@@ -39,6 +39,12 @@ variable "public_subnet_cidrs" {
   }
 }
 
+variable "public_subnet_map_public_ip_on_launch" {
+  description = "Whether public subnets automatically assign public IPv4 addresses to launched instances."
+  type        = bool
+  default     = true
+}
+
 variable "private_subnet_cidrs" {
   description = "One private subnet CIDR for each availability zone."
   type        = list(string)

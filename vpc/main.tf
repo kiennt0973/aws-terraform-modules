@@ -19,11 +19,12 @@ module "subnets" {
   source   = "./modules/subnets"
   for_each = toset([var.vpc_name])
 
-  name            = var.vpc_name
-  vpc_id          = aws_vpc.this[each.key].id
-  public_subnets  = local.public_subnets
-  private_subnets = local.private_subnets
-  tags            = var.tags
+  name                    = var.vpc_name
+  vpc_id                  = aws_vpc.this[each.key].id
+  public_subnets          = local.public_subnets
+  map_public_ip_on_launch = var.public_subnet_map_public_ip_on_launch
+  private_subnets         = local.private_subnets
+  tags                    = var.tags
 }
 
 module "routing" {

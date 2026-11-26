@@ -24,6 +24,23 @@ variable "subnet_ids" {
   }
 }
 
+variable "endpoint_private_access" {
+  description = "Whether the EKS Kubernetes API server endpoint is reachable from within the VPC."
+  type        = bool
+  default     = true
+}
+
+variable "endpoint_public_access" {
+  description = "Whether the EKS Kubernetes API server endpoint is reachable from the internet. At least one of endpoint_private_access or endpoint_public_access must be true."
+  type        = bool
+  default     = false
+
+  validation {
+    condition     = var.endpoint_private_access || var.endpoint_public_access
+    error_message = "At least one of endpoint_private_access or endpoint_public_access must be true."
+  }
+}
+
 variable "cluster_log_types" {
   description = "EKS control plane log types to send to CloudWatch Logs."
   type        = set(string)

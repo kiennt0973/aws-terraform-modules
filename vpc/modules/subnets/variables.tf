@@ -14,6 +14,10 @@ variable "public_subnets" {
   type = map(string)
 }
 
+variable "map_public_ip_on_launch" {
+  type = bool
+}
+
 variable "private_subnets" {
   type = map(string)
 }
