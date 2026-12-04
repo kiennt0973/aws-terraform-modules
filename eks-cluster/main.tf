@@ -60,6 +60,7 @@ resource "aws_eks_cluster" "this" {
 
   vpc_config {
     subnet_ids              = var.subnet_ids
+    security_group_ids      = var.security_group_ids
     endpoint_private_access = var.endpoint_private_access
     endpoint_public_access  = var.endpoint_public_access
   }
@@ -117,6 +118,7 @@ resource "aws_eks_addon" "before_compute" {
   addon_name                  = each.key
   addon_version               = each.value.addon_version
   service_account_role_arn    = each.value.service_account_role_name == null ? null : module.irsa_role[each.value.service_account_role_name].role_arn
+  configuration_values        = each.value.configuration_values
   resolve_conflicts_on_create = "OVERWRITE"
   resolve_conflicts_on_update = "PRESERVE"
   tags                        = var.tags
@@ -125,6 +127,8 @@ resource "aws_eks_addon" "before_compute" {
 }
 
 resource "aws_eks_node_group" "this" {
+  count = var.enable_managed_node_group ? 1 : 0
+
   cluster_name    = aws_eks_cluster.this.name
   node_group_name = "${var.cluster_name}-nodes"
   node_role_arn   = aws_iam_role.node_group.arn
@@ -154,9 +158,10 @@ resource "aws_eks_addon" "after_compute" {
   addon_name                  = each.key
   addon_version               = each.value.addon_version
   service_account_role_arn    = each.value.service_account_role_name == null ? null : module.irsa_role[each.value.service_account_role_name].role_arn
+  configuration_values        = each.value.configuration_values
   resolve_conflicts_on_create = "OVERWRITE"
   resolve_conflicts_on_update = "PRESERVE"
   tags                        = var.tags
 
-  depends_on = [aws_eks_node_group.this, module.irsa_role]
+  depends_on = [aws_eks_node_group.this, aws_eks_fargate_profile.this, module.irsa_role]
 }

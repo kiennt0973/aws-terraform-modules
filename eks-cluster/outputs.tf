@@ -14,7 +14,7 @@ output "cluster_endpoint" {
 }
 
 output "cluster_security_group_id" {
-  description = "EKS-created security group also attached to the managed node group's network interfaces."
+  description = "EKS-created cluster security group."
   value       = aws_eks_cluster.this.vpc_config[0].cluster_security_group_id
 }
 
@@ -24,8 +24,8 @@ output "cluster_version" {
 }
 
 output "node_group_arn" {
-  description = "ARN of the managed node group."
-  value       = aws_eks_node_group.this.arn
+  description = "ARN of the managed node group, or null when enable_managed_node_group is false."
+  value       = one(aws_eks_node_group.this[*].arn)
 }
 
 output "cluster_role_arn" {

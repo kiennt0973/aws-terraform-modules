@@ -41,13 +41,23 @@ role `elasticfilesystem:ClientMount` and, for writable mounts,
 `elasticfilesystem:ClientWrite` on the file system. Omitting `efs_volume`
 preserves task definitions without EFS.
 
-Use `eks-cluster` to create an EKS control plane and one managed node group
-together. It creates the control-plane and node IAM roles, places the cluster
+Use `eks-cluster` to create an EKS control plane with optional managed node
+group and Fargate profiles. It creates the control-plane and node IAM roles, places the cluster
 and nodes in the supplied subnets, and defaults to private-only API access.
 The default node group is one on-demand `t3.medium` instance, scalable to two;
-the public endpoint is disabled and control-plane logging is opt-in. The cluster
+set `enable_managed_node_group = false` to run without it. `fargate_profiles`
+maps a profile name to a `namespace` and optional `labels`; when any profile
+exists, the module creates the Fargate pod execution role and profiles. Omitting
+labels selects all pods in the namespace, including non-add-on pods; only
+Fargate-compatible pods can run there. To run CoreDNS on Fargate, set its add-on
+`configuration_values` to `{"computeType":"Fargate"}`. The public endpoint is
+disabled and control-plane logging is opt-in. The cluster
 creator receives Kubernetes administrator access. Operators must connect to
 the VPC to reach the private Kubernetes API endpoint.
+
+`security_group_ids` optionally attaches existing security groups to EKS
+control-plane interfaces. EKS still creates and attaches its own cluster
+security group; additional groups do not restrict its existing rules.
 
 ### EKS managed add-ons
 
@@ -55,9 +65,9 @@ Set `addons` to a map keyed by EKS add-on name. Each value accepts an optional
 `addon_version` and `service_account_role_name` referencing a key in
 `irsa_roles`. The default empty map preserves existing callers. The live
 configuration enables `vpc-cni`, `coredns`, `kube-proxy`, and
-`aws-efs-csi-driver`. VPC CNI is installed before managed nodes; the remaining
-add-ons wait for nodes so their pods can become healthy. Existing node CNI
-permissions are retained.
+`aws-efs-csi-driver` when EFS is enabled. VPC CNI is installed before managed
+nodes; the remaining add-ons wait for the configured node group and Fargate
+profiles. Existing node CNI permissions are retained.
 
 Every entry defined in `addons` is created; no enable flag is required.
 Remove an entry to plan deletion of that managed add-on. This uninstalls the

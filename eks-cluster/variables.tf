@@ -24,6 +24,12 @@ variable "subnet_ids" {
   }
 }
 
+variable "security_group_ids" {
+  description = "Additional security groups to attach to EKS control-plane network interfaces; EKS also creates its own cluster security group."
+  type        = list(string)
+  default     = []
+}
+
 variable "endpoint_private_access" {
   description = "Whether the EKS Kubernetes API server endpoint is reachable from within the VPC."
   type        = bool
@@ -64,6 +70,12 @@ variable "node_group_instance_types" {
     condition     = length(var.node_group_instance_types) > 0
     error_message = "node_group_instance_types must contain at least one instance type."
   }
+}
+
+variable "enable_managed_node_group" {
+  description = "Whether to create the EKS managed EC2 node group. When false, provide Fargate profiles or other compute capacity for workloads."
+  type        = bool
+  default     = true
 }
 
 variable "node_group_capacity_type" {
@@ -126,11 +138,29 @@ variable "irsa_roles" {
   }
 }
 
+variable "fargate_profiles" {
+  description = "Fargate profile name => Kubernetes namespace and optional pod labels that select pods to run on Fargate. Uses subnet_ids, which must be private."
+  type = map(object({
+    namespace = string
+    labels    = optional(map(string), {})
+  }))
+  default = {}
+
+  validation {
+    condition = alltrue([
+      for name, profile in var.fargate_profiles :
+      can(regex("^[A-Za-z0-9][A-Za-z0-9_-]{0,62}$", name)) && length(profile.namespace) > 0
+    ])
+    error_message = "Fargate profile names must be 1-63 characters of letters, digits, hyphens, or underscores, and each namespace must be set."
+  }
+}
+
 variable "addons" {
-  description = "Managed add-on name => optional pinned version and IRSA role name from irsa_roles. Every defined entry is created. Omitted versions use the EKS default compatible version."
+  description = "Managed add-on name => optional pinned version, IRSA role name from irsa_roles, and JSON configuration_values (for example {\"computeType\":\"Fargate\"} for coredns). Every defined entry is created. Omitted versions use the EKS default compatible version."
   type = map(object({
     addon_version             = optional(string)
     service_account_role_name = optional(string)
+    configuration_values      = optional(string)
   }))
   default = {}
 }
