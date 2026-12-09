@@ -21,3 +21,13 @@ variable "map_public_ip_on_launch" {
 variable "private_subnets" {
   type = map(string)
 }
+
+variable "public_subnet_tags" {
+  type    = map(string)
+  default = {}
+}
+
+variable "private_subnet_tags" {
+  type    = map(string)
+  default = {}
+}

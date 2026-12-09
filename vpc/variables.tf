@@ -45,6 +45,12 @@ variable "public_subnet_map_public_ip_on_launch" {
   default     = true
 }
 
+variable "public_subnet_tags" {
+  description = "Additional tags applied only to public subnets (e.g. kubernetes.io/role/elb = 1)."
+  type        = map(string)
+  default     = {}
+}
+
 variable "private_subnet_cidrs" {
   description = "One private subnet CIDR for each availability zone."
   type        = list(string)
@@ -53,6 +59,12 @@ variable "private_subnet_cidrs" {
     condition     = length(var.private_subnet_cidrs) == length(var.azs)
     error_message = "private_subnet_cidrs must have one CIDR for each availability zone."
   }
+}
+
+variable "private_subnet_tags" {
+  description = "Additional tags applied only to private subnets (e.g. kubernetes.io/role/internal-elb = 1)."
+  type        = map(string)
+  default     = {}
 }
 
 variable "single_nat_gateway" {

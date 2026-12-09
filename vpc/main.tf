@@ -23,7 +23,9 @@ module "subnets" {
   vpc_id                  = aws_vpc.this[each.key].id
   public_subnets          = local.public_subnets
   map_public_ip_on_launch = var.public_subnet_map_public_ip_on_launch
+  public_subnet_tags      = var.public_subnet_tags
   private_subnets         = local.private_subnets
+  private_subnet_tags     = var.private_subnet_tags
   tags                    = var.tags
 }
 
