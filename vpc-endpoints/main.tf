@@ -1,11 +1,13 @@
-resource "aws_vpc_endpoint" "s3" {
+resource "aws_vpc_endpoint" "gateway" {
+  for_each          = toset(var.gateway_services)
   vpc_id            = var.vpc_id
-  service_name      = "com.amazonaws.${var.region}.s3"
+  service_name      = "com.amazonaws.${var.region}.${each.value}"
   vpc_endpoint_type = "Gateway"
   route_table_ids   = var.route_table_ids
 
-  tags = merge(var.tags, { Name = "s3-gateway-endpoint" })
+  tags = merge(var.tags, { Name = "${each.value}-gateway-endpoint" })
 }
+
 
 resource "aws_vpc_endpoint" "interface" {
   for_each            = toset(var.interface_services)

@@ -13,7 +13,7 @@ variable "region" {
 }
 
 variable "route_table_ids" {
-  description = "Route table IDs for the S3 gateway endpoint"
+  description = "Route table IDs for gateway endpoints"
   type        = list(string)
 }
 
@@ -26,19 +26,14 @@ variable "security_group_ids" {
   type = list(string)
 }
 
+variable "gateway_services" {
+  description = "AWS service names (short form) to create gateway endpoints for"
+  type        = list(string)
+  default     = []
+}
+
 variable "interface_services" {
   description = "AWS service names (short form) to create interface endpoints for"
   type        = list(string)
-  default = [
-    "ecr.api",
-    "ecr.dkr",
-    "ecs",
-    "ecs-agent",
-    "ecs-telemetry",
-    "logs",
-    "secretsmanager",
-    "ssm",
-    "ssmmessages",
-    "ec2messages",
-  ]
+  default     = []
 }
